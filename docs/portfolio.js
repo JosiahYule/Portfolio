@@ -1,48 +1,125 @@
 /* =============================================================
-   Portfolio JS: footer year, the hero's typing verb, and the
-   contact form.
+   Portfolio JS: footer year, the Specs switch, and the contact
+   form.
    Everything on the page is readable without this file.
    ============================================================= */
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* ===== Hero: the build verb types itself =====
-   "then I build them." types through a few of the jobs, once, then
-   settles back on "build" and stops, so nothing keeps moving while
-   people read. Screen readers get the plain sentence from a hidden
-   copy of the word, and with reduced motion turned on nothing runs. */
-const verb = document.querySelector('.hero__verb');
-const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ===== Hero: the draft line's size tag =====
+   The tag under the selection box gives the draft line's real
+   width and height, measured from the page, so it changes as the
+   window does. */
+const draft = document.querySelector('.hero__draft');
+const sizeTag = document.querySelector('.hero__frame .tag--size');
 
-if (verb && !calm) {
-  const words = ['launch', 'maintain', 'build'];   // starts on "build"
-  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-
-  const caret = document.createElement('span');
-  caret.className = 'hero__caret';
-  caret.setAttribute('aria-hidden', 'true');
-
-  (async () => {
-    await wait(1600);                  // let "build" be read first
-    verb.after(caret);
-    for (const word of words) {
-      caret.classList.add('is-busy');  // a real cursor stays solid while typing
-      while (verb.textContent) {       // backspace, a little faster than typing
-        verb.textContent = verb.textContent.slice(0, -1);
-        await wait(55);
-      }
-      await wait(250);
-      for (const letter of word) {     // type, with a slightly uneven hand
-        verb.textContent += letter;
-        await wait(80 + Math.random() * 60);
-      }
-      caret.classList.remove('is-busy');   // and blinks while it waits
-      if (word !== 'build') await wait(1300);
-    }
-    await wait(900);
-    caret.remove();
-  })();
+function measureDraft() {
+  if (!draft || !sizeTag) return;
+  const r = draft.getBoundingClientRect();
+  sizeTag.textContent = `${Math.round(r.width)} \u00d7 ${Math.round(r.height)}`;
 }
+
+/* ===== Specs =====
+   The switch draws the page's own measurements over it. Nothing is
+   typed in by hand: every number is read from the live page with
+   getComputedStyle and getBoundingClientRect, so the spec layer can
+   only show what was actually built. */
+const root = document.documentElement;
+const toggles = [...document.querySelectorAll('.specs-toggle')];
+const layer = document.querySelector('.spec-layer');
+
+const px = (v) => `${Math.round(parseFloat(v))}px`;
+
+function typeSpec(el) {
+  const s = getComputedStyle(el);
+  const family = s.fontFamily.split(',')[0].replace(/['"]/g, '');
+  const width = s.fontStretch && s.fontStretch !== '100%' ? ` / width ${s.fontStretch}` : '';
+  const lh = s.lineHeight === 'normal' ? '' : ` / line ${px(s.lineHeight)}`;
+  return `${family} ${s.fontWeight}${width} / ${px(s.fontSize)}${lh}`;
+}
+
+function tag(text, extra = '') {
+  const t = document.createElement('span');
+  t.className = `tag ${extra}`.trim();
+  t.textContent = text;
+  return t;
+}
+
+function box(r, label, inside) {
+  const b = document.createElement('div');
+  b.className = 'spec-box';
+  Object.assign(b.style, {
+    left: `${r.left + scrollX}px`,
+    top: `${r.top + scrollY}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+  });
+  b.appendChild(tag(label, inside ? 'tag--in' : ''));
+  return b;
+}
+
+function drawSpecs() {
+  if (!layer || !root.classList.contains('specs-on')) return;
+  const out = document.createDocumentFragment();
+  layer.style.height = `${document.documentElement.scrollHeight}px`;
+
+  document.querySelectorAll('[data-spec]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    if (el.dataset.spec === 'size') {
+      out.appendChild(box(r, `${Math.round(r.width)} \u00d7 ${Math.round(r.height)}`, true));
+    } else {
+      out.appendChild(box(r, typeSpec(el)));
+    }
+  });
+
+  // The space between blocks, drawn in the left margin
+  const edge = document.querySelector('main .wrap').getBoundingClientRect().left;
+  const x = edge > 40 ? edge - 20 : 6;
+  document.querySelectorAll('[data-spec-gap]').forEach((el) => {
+    const prev = el.previousElementSibling;
+    if (!prev) return;
+    const a = prev.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    const gap = b.top - a.bottom;
+    if (gap < 12) return;
+    const g = document.createElement('div');
+    g.className = 'spec-gap';
+    Object.assign(g.style, { left: `${x + scrollX}px`, top: `${a.bottom + scrollY}px`, height: `${gap}px` });
+    g.appendChild(tag(`${Math.round(gap)}`));
+    out.appendChild(g);
+  });
+
+  layer.replaceChildren(out);
+}
+
+function setSpecs(on) {
+  root.classList.toggle('specs-on', on);
+  toggles.forEach((t) => t.setAttribute('aria-pressed', String(on)));
+  if (on) drawSpecs();
+  else if (layer) layer.replaceChildren();
+}
+
+toggles.forEach((t) => t.addEventListener('click', () => {
+  setSpecs(!root.classList.contains('specs-on'));
+}));
+
+// Keep the tag and the spec layer true when anything moves: a resize,
+// a late font, or a lazy image arriving.
+let queued = false;
+function refresh() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    measureDraft();
+    drawSpecs();
+  });
+}
+measureDraft();
+if (document.fonts) document.fonts.ready.then(refresh);
+if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(document.body);
+else window.addEventListener('resize', refresh);
 
 /* ===== Contact form ===== */
 const form = document.getElementById('contactForm');
