@@ -56,10 +56,6 @@
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
-      <button class="specs-toggle" type="button" aria-pressed="false">
-        <span class="specs-toggle__track" aria-hidden="true"><span class="specs-toggle__knob"></span></span>
-        Specs
-      </button>
     </div>
   </header>
 
@@ -68,20 +64,16 @@
     <!-- HERO: the draft line, then the built line -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap">
-        <h1 class="hero__title" id="hero-title" data-spec-skip>
-          <span class="hero__draft">I design websites,<span class="hero__frame" aria-hidden="true"><span class="tag tag--style">h1 / Archivo 800 / width 125%</span><span class="tag tag--size"></span></span></span>
-          <span class="hero__built">then I build them.</span>
-        </h1>
+        <div class="hero__stage">
+          <h1 class="hero__title" id="hero-title">
+            <span class="hero__draft">I design websites,<span class="hero__frame" aria-hidden="true"><span class="tag tag--style">h1 / Archivo 800 / width 125%</span><span class="tag tag--size"></span></span></span>
+            <span class="hero__built">then I build them.</span>
+          </h1>
+          <span class="hero__grip js-only" role="slider" tabindex="0" aria-label="Width of the headline's first line" aria-valuemin="62" aria-valuemax="125" aria-valuenow="125" aria-valuetext="125%"></span>
+        </div>
         <div class="grid hero__foot">
-          <div class="hero__hint js-only">
-            <p>Every measurement on this page was designed first, then built as drawn.</p>
-            <button class="specs-toggle" type="button" aria-pressed="false">
-              <span class="specs-toggle__track" aria-hidden="true"><span class="specs-toggle__knob"></span></span>
-              Show specs
-            </button>
-          </div>
           <div class="hero__side">
-            <p class="hero__lede" data-spec="type">Businesses and organizations hire me for websites, brand identities, and social media. I handle the design and the build myself, so you work with one person from the first sketch to launch day.</p>
+            <p class="hero__lede">Businesses and organizations hire me for websites, brand identities, and social media. I handle the design and the build myself, so you work with one person from the first sketch to launch day.</p>
             <p class="hero__cta"><a class="link" href="#contact">Start a project <span class="i i--e" aria-hidden="true"></span></a></p>
           </div>
         </div>
@@ -94,69 +86,106 @@
         <h2 class="section-title" id="work-title">Work</h2>
       </div>
 
-      <!-- Project: staffing sites -->
+      <!-- Project: staffing sites. The brand sheet is the panel; the
+           sites built from it overlap its bottom edge. -->
       <article class="project project--staffing" id="staffing" aria-labelledby="staffing-title">
-        <div class="wrap grid project__head">
-          <h3 class="project__title" id="staffing-title" data-spec="type">Integrated Staffing</h3>
-          <p class="project__meta">Three websites on one shared system. Squarespace with custom code.</p>
-        </div>
-
-        <div class="gallery" role="group" aria-label="Homepages of the three staffing websites" data-spec-gap>
-          <a class="shot gallery__main" href="https://integratedstaffing.ca" target="_blank" rel="noopener" data-spec="size">
-            <img src="staffing-integrated-800.webp" srcset="staffing-integrated-800.webp 800w, staffing-integrated-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 62vw" width="1600" height="901" alt="Integrated Staffing homepage" loading="lazy" decoding="async">
-            <span class="shot__tag">integratedstaffing.ca <span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></span>
-          </a>
-          <a class="shot" href="https://accountantstaffing.ca" target="_blank" rel="noopener" data-spec="size">
-            <img src="staffing-accountant-800.webp" srcset="staffing-accountant-800.webp 800w, staffing-accountant-1600.webp 1600w" sizes="(max-width: 900px) 50vw, 32vw" width="1600" height="901" alt="Accountant Staffing homepage" loading="lazy" decoding="async">
-            <span class="shot__tag">accountantstaffing.ca <span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></span>
-          </a>
-          <a class="shot" href="https://administrativestaffing.ca" target="_blank" rel="noopener" data-spec="size">
-            <img src="staffing-administrative-800.webp" srcset="staffing-administrative-800.webp 800w, staffing-administrative-1600.webp 1600w" sizes="(max-width: 900px) 50vw, 32vw" width="1600" height="901" alt="Administrative Staffing homepage" loading="lazy" decoding="async">
-            <span class="shot__tag">administrativestaffing.ca <span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></span>
-          </a>
-        </div>
-
-        <div class="wrap grid" data-spec-gap>
-          <div class="project__body">
-            <p data-spec="type">Integrated Staffing, Accountant Staffing, and Administrative Staffing each needed their own site, built on a shared system so the three would feel related without looking identical. All three run on Squarespace with custom HTML, CSS, and JavaScript throughout, including job boards that pull live postings from an external API so listings stay current on their own.</p>
+        <div class="wrap">
+          <div class="brand-panel">
+            <h3 class="project__title" id="staffing-title">Integrated Staffing</h3>
+            <p class="project__meta">Three sister agencies, three websites, one codebase</p>
+            <ul class="brands">
+              <li class="brand-sheet">
+                <span class="brand-sheet__logo" style="--logo:url('logo-isl.png'); --ar:289 / 120" role="img" aria-label="Integrated Staffing logo"></span>
+                <ul class="swatches" aria-label="Integrated Staffing colours">
+                  <li><span class="swatch" style="--c:#0070CA"></span>Permanent <span class="tag">#0070CA</span></li>
+                  <li><span class="swatch" style="--c:#1A1A1A"></span>Contract <span class="tag">#1A1A1A</span></li>
+                </ul>
+                <code class="brand-sheet__build">BRAND=isl</code>
+              </li>
+              <li class="brand-sheet">
+                <span class="brand-sheet__logo" style="--logo:url('logo-as.png'); --ar:361 / 85" role="img" aria-label="Accountant Staffing logo"></span>
+                <ul class="swatches" aria-label="Accountant Staffing colours">
+                  <li><span class="swatch" style="--c:#0F2B52"></span>Brand <span class="tag">#0F2B52</span></li>
+                  <li><span class="swatch" style="--c:#1D78AE"></span>Permanent <span class="tag">#1D78AE</span></li>
+                  <li><span class="swatch" style="--c:#C96A2E"></span>Contract <span class="tag">#C96A2E</span></li>
+                </ul>
+                <code class="brand-sheet__build">BRAND=as</code>
+              </li>
+              <li class="brand-sheet">
+                <span class="brand-sheet__logo" style="--logo:url('logo-ads.png'); --ar:256 / 86" role="img" aria-label="Administrative Staffing logo"></span>
+                <ul class="swatches" aria-label="Administrative Staffing colours">
+                  <li><span class="swatch" style="--c:#21356E"></span>Brand <span class="tag">#21356E</span></li>
+                  <li><span class="swatch" style="--c:#2F5FB3"></span>Permanent <span class="tag">#2F5FB3</span></li>
+                  <li><span class="swatch" style="--c:#D06A1F"></span>Contract <span class="tag">#D06A1F</span></li>
+                </ul>
+                <code class="brand-sheet__build">BRAND=ads</code>
+              </li>
+            </ul>
+            <p class="brand-panel__type"><span><span class="tag">Anton 400</span> headlines</span> <span><span class="tag">DM Sans 300 to 700</span> everything else</span></p>
           </div>
+
+          <div class="grid staffing">
+            <a class="shot staffing__lead" href="https://josiahyule.github.io/isl-sandbox/" target="_blank" rel="noopener">
+              <img src="isl-home-800.webp" srcset="isl-home-800.webp 800w, isl-home-1600.webp 1600w" sizes="(max-width: 700px) 100vw, (max-width: 900px) 84vw, 62vw" width="1600" height="1000" alt="Integrated Staffing homepage: Workers in hours. Hires that stay." loading="lazy" decoding="async">
+              <span class="shot__tag">Integrated Staffing home <span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></span>
+            </a>
+            <div class="project__body staffing__body">
+              <p>Integrated Staffing, Accountant Staffing, and Administrative Staffing are sister agencies in Halifax. I&rsquo;m rebuilding all three websites from one Astro codebase. Each brand is a single file of facts, colours, and words, and the build runs once per brand, so the sites share every component without being copies of each other.</p>
+              <p>Colour carries meaning on all three: the permanent colour marks direct hires and the contract colour marks contract work, always beside a text label. Integrated Staffing&rsquo;s site adds a job board, office maps drawn from real province boundaries, and an Atlantic jobs report that rebuilds itself each month from Statistics Canada&rsquo;s Labour Force Survey.</p>
+            </div>
+          </div>
+
+          <ul class="grid staffing__more" aria-label="More pages from the three sites">
+            <li><a class="shot" href="https://josiahyule.github.io/isl-sandbox/as/" target="_blank" rel="noopener">
+              <img src="as-home-800.webp" srcset="as-home-800.webp 800w, as-home-1200.webp 1200w" sizes="(max-width: 700px) 100vw, 32vw" width="1200" height="750" alt="Accountant Staffing homepage: From clerk to CFO. Hires that add up." loading="lazy" decoding="async">
+              <span class="shot__tag">Accountant Staffing home <span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></span>
+            </a></li>
+            <li><a class="shot" href="https://josiahyule.github.io/isl-sandbox/ads/" target="_blank" rel="noopener">
+              <img src="ads-home-800.webp" srcset="ads-home-800.webp 800w, ads-home-1200.webp 1200w" sizes="(max-width: 700px) 100vw, 32vw" width="1200" height="750" alt="Administrative Staffing homepage: Hires that run the office." loading="lazy" decoding="async">
+              <span class="shot__tag">Administrative Staffing home <span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></span>
+            </a></li>
+            <li><a class="shot" href="https://josiahyule.github.io/isl-sandbox/learn/tools/jobs-report/" target="_blank" rel="noopener">
+              <img src="isl-report-800.webp" srcset="isl-report-800.webp 800w, isl-report-1200.webp 1200w" sizes="(max-width: 700px) 100vw, 32vw" width="1200" height="750" alt="Atlantic jobs report: unemployment by province on a map of Atlantic Canada, with each province's rate listed beside it." loading="lazy" decoding="async">
+              <span class="shot__tag">Atlantic jobs report <span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></span>
+            </a></li>
+          </ul>
         </div>
       </article>
 
       <!-- Project: Claros -->
-      <article class="project project--claros" id="claros" aria-labelledby="claros-title" data-spec-gap>
+      <article class="project project--claros" id="claros" aria-labelledby="claros-title">
         <div class="wrap">
           <figure class="seal-panel">
-            <h3 class="project__title" id="claros-title" data-spec="type">Claros</h3>
+            <h3 class="project__title" id="claros-title">Claros</h3>
             <p class="project__meta">Logo and website for an editorial consultancy</p>
             <span class="seal__mark" role="img" aria-label="The Claros seal: Apollo seated with a torch and a lyre, ringed by the words Claros and Editorial Consultancy."></span>
           </figure>
 
           <div class="grid claros">
-            <a class="shot claros__site" href="https://claroseditorial.com" target="_blank" rel="noopener" data-spec="size">
+            <a class="shot claros__site" href="https://claroseditorial.com" target="_blank" rel="noopener">
               <img src="claros-site-800.webp" width="800" height="386" alt="Claros Editorial homepage" loading="lazy" decoding="async">
               <span class="shot__tag">claroseditorial.com <span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></span>
             </a>
             <div class="project__body">
-              <p data-spec="type">Claros is named after an ancient shrine of Apollo in western Turkey, and the client wanted Apollo at the centre of the mark: seated toward the viewer, bare-chested with robes, holding a torch in one hand and a lyre in the other. I drew it in Illustrator as a stamp-style seal in a woodcut-influenced style, with the company name set in spaced capitals around the perimeter. Then I built the brand out around it, designing and hand-building the full website in the same classical voice.</p>
+              <p>Claros is named after an ancient shrine of Apollo in western Turkey, and the client wanted Apollo at the centre of the mark: seated toward the viewer, bare-chested with robes, holding a torch in one hand and a lyre in the other. I drew it in Illustrator as a stamp-style seal in a woodcut-influenced style, with the company name set in spaced capitals around the perimeter. Then I built the brand out around it, designing and hand-building the full website in the same classical voice.</p>
             </div>
           </div>
         </div>
       </article>
 
       <!-- Project: residents association -->
-      <article class="project project--wwhra" id="wwhra" aria-labelledby="wwhra-title" data-spec-gap>
+      <article class="project project--wwhra" id="wwhra" aria-labelledby="wwhra-title">
         <div class="wrap">
           <div class="grid wwhra">
-            <a class="shot wwhra__site" href="https://www.wwhra.com" target="_blank" rel="noopener" data-spec="size">
+            <a class="shot wwhra__site" href="https://www.wwhra.com" target="_blank" rel="noopener">
               <img src="wwhra-800.webp" width="800" height="378" alt="Westwood Hills Residents Association homepage" loading="lazy" decoding="async">
               <span class="shot__tag">wwhra.com <span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></span>
             </a>
             <div class="wwhra__text">
-              <h3 class="project__title project__title--brief" id="wwhra-title" data-spec="type">Westwood Hills Residents Association</h3>
+              <h3 class="project__title project__title--brief" id="wwhra-title">Westwood Hills Residents Association</h3>
               <p class="project__meta">WordPress site the board runs themselves</p>
               <div class="project__body">
-                <p data-spec="type">The association needed one place for events, community updates, resources, and contact, run by board members who don&rsquo;t write code. I built it on WordPress and hosted it on Hostinger, structured around what residents come to the site looking for. The board has been updating it themselves since launch.</p>
+                <p>The association needed one place for events, community updates, resources, and contact, run by board members who don&rsquo;t write code. I built it on WordPress and hosted it on Hostinger, structured around what residents come to the site looking for. The board has been updating it themselves since launch.</p>
               </div>
             </div>
           </div>
@@ -169,12 +198,12 @@
       <div class="wrap">
         <h2 class="section-title" id="services-title">Services</h2>
 
-        <p class="services__line" data-spec="type">Websites, brand design, and social media.</p>
+        <p class="services__line">Websites, brand design, and social media.</p>
 
-        <ul class="grid service-notes" data-spec-gap>
+        <ul class="grid service-notes">
           <li class="service-note">
             <h3 class="service-note__name">Websites</h3>
-            <p data-spec="type">I design and build websites from scratch. That covers the layout and visual design, the front-end build, and the custom pieces a template won&rsquo;t handle on its own, like contact forms, API integrations, and job boards.</p>
+            <p>I design and build websites from scratch. That covers the layout and visual design, the front-end build, and the custom pieces a template won&rsquo;t handle on its own, like contact forms, API integrations, and job boards.</p>
           </li>
           <li class="service-note">
             <h3 class="service-note__name">Brand design</h3>
@@ -193,18 +222,18 @@
       <div class="wrap">
         <h2 class="section-title" id="about-title">About</h2>
 
-        <p class="about__statement" data-spec="type">I came to web development through my experience in marketing. The projects I wanted to take on needed both a designer and a developer, so I learned to build what I was designing.</p>
+        <p class="about__statement">I came to web development through my experience in marketing. The projects I wanted to take on needed both a designer and a developer, so I learned to build what I was designing.</p>
 
-        <div class="grid about__more" data-spec-gap>
+        <div class="grid about__more">
           <div class="about__body">
-            <p data-spec="type">Because I build what I design, nothing gets lost between the mockup and the live site. The type, the spacing, and the small details you signed off on are the ones that launch.</p>
+            <p>Because I build what I design, nothing gets lost between the mockup and the live site. The type, the spacing, and the small details you signed off on are the ones that launch.</p>
             <p>I work with businesses and organizations, usually as the only person on the project, so I plan the site with you, design it, and write the code myself.</p>
           </div>
 
           <dl class="kit">
             <div><dt>Code</dt><dd>HTML, CSS, JavaScript, React, Node.js, Python</dd></div>
             <div><dt>Data</dt><dd>Supabase, Google Apps Script, Chart.js, GA4</dd></div>
-            <div><dt>Platforms</dt><dd>Squarespace with custom code, WordPress</dd></div>
+            <div><dt>Platforms</dt><dd>Astro, Squarespace with custom code, WordPress</dd></div>
             <div><dt>Design</dt><dd>Adobe Illustrator</dd></div>
           </dl>
         </div>
@@ -215,7 +244,7 @@
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap grid contact__grid">
         <div class="contact__intro">
-          <h2 class="contact__title" id="contact-title" data-spec="type">Tell me about your project.</h2>
+          <h2 class="contact__title" id="contact-title">Tell me about your project.</h2>
           <p class="contact__desc">Send me a note about what you&rsquo;re working on and I&rsquo;ll get back to you within a couple of business days. You can also message me on <a class="link" href="https://www.linkedin.com/in/josiahyule" target="_blank" rel="noopener">LinkedIn<span class="i i--ne" aria-hidden="true"></span><span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
         </div>
 
@@ -273,8 +302,7 @@
     </div>
   </footer>
 
-  <!-- Drawn by the script when Specs is on -->
-  <div class="spec-grid" aria-hidden="true"><div class="wrap"><div class="grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div>
+  <!-- The measured gaps between projects, drawn by the script -->
   <div class="spec-layer" aria-hidden="true"></div>
 
   <script src="portfolio.js" defer></script>

@@ -1,125 +1,167 @@
 /* =============================================================
-   Portfolio JS: footer year, the Specs switch, and the contact
-   form.
+   Portfolio JS: footer year, the hero's resize handle, the page's
+   live measurements, and the contact form.
    Everything on the page is readable without this file.
    ============================================================= */
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* ===== Hero: the draft line's size tag =====
-   The tag under the selection box gives the draft line's real
-   width and height, measured from the page, so it changes as the
-   window does. */
-const draft = document.querySelector('.hero__draft');
-const sizeTag = document.querySelector('.hero__frame .tag--size');
+/* ===== Hero =====
+   The first line of the headline sits in a selection box, like a
+   text layer in a design tool. On load it is stretched out from
+   narrow to full width (a CSS animation on font-stretch, in
+   portfolio.css), and the handle on the right edge can be dragged
+   to do the same by hand.
 
-function measureDraft() {
-  if (!draft || !sizeTag) return;
+   Archivo is a variable font: its width is a dial from 62% to 125%,
+   not a set of separate files, so any value in between is real
+   type. The two tags read the line's actual width and size from
+   the page, so they can only show what is on screen. */
+const draft = document.querySelector('.hero__draft');
+const styleTag = document.querySelector('.hero__frame .tag--style');
+const sizeTag = document.querySelector('.hero__frame .tag--size');
+const grip = document.querySelector('.hero__grip');
+const stage = document.querySelector('.hero__stage');
+
+const MIN = 62;
+const MAX = 125;
+
+// Browsers report some widths by name ("expanded" is 125%), so map
+// the names back to numbers.
+const named = {
+  'ultra-condensed': 50, 'extra-condensed': 62.5, condensed: 75, 'semi-condensed': 87.5,
+  normal: 100, 'semi-expanded': 112.5, expanded: 125, 'extra-expanded': 150, 'ultra-expanded': 200,
+};
+const stretchOf = (el) => {
+  const v = getComputedStyle(el).fontStretch;
+  return v in named ? named[v] : parseFloat(v);
+};
+
+function measureHero() {
+  if (!draft) return;
   const r = draft.getBoundingClientRect();
-  sizeTag.textContent = `${Math.round(r.width)} \u00d7 ${Math.round(r.height)}`;
+  const w = Math.round(stretchOf(draft));
+  if (sizeTag) sizeTag.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
+  if (styleTag) styleTag.textContent = `h1 / Archivo 800 / width ${w}%`;
+  if (grip && stage) {
+    // The handle sits on the middle of the box's right edge
+    const frame = draft.querySelector('.hero__frame').getBoundingClientRect();
+    const s = stage.getBoundingClientRect();
+    grip.style.left = `${frame.right - s.left}px`;
+    grip.style.top = `${frame.top + frame.height / 2 - s.top}px`;
+    grip.setAttribute('aria-valuenow', String(w));
+    grip.setAttribute('aria-valuetext', `${w}%`);
+  }
 }
 
-/* ===== Specs =====
-   The switch draws the page's own measurements over it. Nothing is
-   typed in by hand: every number is read from the live page with
-   getComputedStyle and getBoundingClientRect, so the spec layer can
-   only show what was actually built. */
-const root = document.documentElement;
-const toggles = [...document.querySelectorAll('.specs-toggle')];
+// While the intro runs, read the tags every frame so the numbers
+// climb with the type.
+function followIntro() {
+  if (!draft) return;
+  const running = () => draft.getAnimations().some((a) => a.playState === 'running');
+  const tick = () => {
+    measureHero();
+    if (running()) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function setStretch(v) {
+  const clamped = Math.min(MAX, Math.max(MIN, v));
+  // Dragging ends the intro if it is still playing
+  draft.getAnimations().forEach((a) => a.finish());
+  draft.style.setProperty('--stretch', `${clamped}%`);
+  measureHero();
+}
+
+if (draft && grip) {
+  // Drag: move the right edge to where the pointer is. Width grows
+  // almost in step with the stretch value, so scale by the ratio.
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    grip.classList.add('is-dragging');
+  });
+  grip.addEventListener('pointermove', (e) => {
+    if (!grip.hasPointerCapture(e.pointerId)) return;
+    const r = draft.getBoundingClientRect();
+    const target = e.clientX - r.left;
+    if (target <= 0) return setStretch(MIN);
+    setStretch(stretchOf(draft) * (target / r.width));
+  });
+  const release = (e) => {
+    if (grip.hasPointerCapture(e.pointerId)) grip.releasePointerCapture(e.pointerId);
+    grip.classList.remove('is-dragging');
+  };
+  grip.addEventListener('pointerup', release);
+  grip.addEventListener('pointercancel', release);
+
+  // Keyboard: it is a slider, so it answers the slider keys
+  grip.addEventListener('keydown', (e) => {
+    const now = stretchOf(draft);
+    const step = { ArrowRight: 3, ArrowUp: 3, ArrowLeft: -3, ArrowDown: -3, PageUp: 15, PageDown: -15 }[e.key];
+    if (step) setStretch(now + step);
+    else if (e.key === 'Home') setStretch(MIN);
+    else if (e.key === 'End') setStretch(MAX);
+    else return;
+    e.preventDefault();
+  });
+}
+
+/* ===== Measurements =====
+   The redline marks that stay on the page: the space between
+   projects, drawn in the left margin, and the size of a screenshot
+   while you point at it. Every number is read from the live page. */
 const layer = document.querySelector('.spec-layer');
 
-const px = (v) => `${Math.round(parseFloat(v))}px`;
-
-function typeSpec(el) {
-  const s = getComputedStyle(el);
-  const family = s.fontFamily.split(',')[0].replace(/['"]/g, '');
-  const width = s.fontStretch && s.fontStretch !== '100%' ? ` / width ${s.fontStretch}` : '';
-  const lh = s.lineHeight === 'normal' ? '' : ` / line ${px(s.lineHeight)}`;
-  return `${family} ${s.fontWeight}${width} / ${px(s.fontSize)}${lh}`;
-}
-
-function tag(text, extra = '') {
-  const t = document.createElement('span');
-  t.className = `tag ${extra}`.trim();
-  t.textContent = text;
-  return t;
-}
-
-function box(r, label, inside) {
-  const b = document.createElement('div');
-  b.className = 'spec-box';
-  Object.assign(b.style, {
-    left: `${r.left + scrollX}px`,
-    top: `${r.top + scrollY}px`,
-    width: `${r.width}px`,
-    height: `${r.height}px`,
-  });
-  b.appendChild(tag(label, inside ? 'tag--in' : ''));
-  return b;
-}
-
-function drawSpecs() {
-  if (!layer || !root.classList.contains('specs-on')) return;
+function drawGaps() {
+  if (!layer) return;
   const out = document.createDocumentFragment();
-  layer.style.height = `${document.documentElement.scrollHeight}px`;
-
-  document.querySelectorAll('[data-spec]').forEach((el) => {
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    if (el.dataset.spec === 'size') {
-      out.appendChild(box(r, `${Math.round(r.width)} \u00d7 ${Math.round(r.height)}`, true));
-    } else {
-      out.appendChild(box(r, typeSpec(el)));
-    }
-  });
-
-  // The space between blocks, drawn in the left margin
   const edge = document.querySelector('main .wrap').getBoundingClientRect().left;
   const x = edge > 40 ? edge - 20 : 6;
-  document.querySelectorAll('[data-spec-gap]').forEach((el) => {
-    const prev = el.previousElementSibling;
-    if (!prev) return;
-    const a = prev.getBoundingClientRect();
+  document.querySelectorAll('.project + .project').forEach((el) => {
+    const a = el.previousElementSibling.getBoundingClientRect();
     const b = el.getBoundingClientRect();
     const gap = b.top - a.bottom;
-    if (gap < 12) return;
+    if (gap < 24) return;
     const g = document.createElement('div');
     g.className = 'spec-gap';
     Object.assign(g.style, { left: `${x + scrollX}px`, top: `${a.bottom + scrollY}px`, height: `${gap}px` });
-    g.appendChild(tag(`${Math.round(gap)}`));
+    const t = document.createElement('span');
+    t.className = 'tag';
+    t.textContent = Math.round(gap);
+    g.appendChild(t);
     out.appendChild(g);
   });
-
   layer.replaceChildren(out);
 }
 
-function setSpecs(on) {
-  root.classList.toggle('specs-on', on);
-  toggles.forEach((t) => t.setAttribute('aria-pressed', String(on)));
-  if (on) drawSpecs();
-  else if (layer) layer.replaceChildren();
+function sizeShots() {
+  document.querySelectorAll('.shot').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width) el.dataset.size = `${Math.round(r.width)} × ${Math.round(r.height)}`;
+  });
 }
 
-toggles.forEach((t) => t.addEventListener('click', () => {
-  setSpecs(!root.classList.contains('specs-on'));
-}));
-
-// Keep the tag and the spec layer true when anything moves: a resize,
-// a late font, or a lazy image arriving.
+// Keep everything true when anything moves: a resize, a late font,
+// or a lazy image arriving.
 let queued = false;
 function refresh() {
   if (queued) return;
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
-    measureDraft();
-    drawSpecs();
+    measureHero();
+    drawGaps();
+    sizeShots();
   });
 }
-measureDraft();
+measureHero();
+followIntro();
 if (document.fonts) document.fonts.ready.then(refresh);
 if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(document.body);
 else window.addEventListener('resize', refresh);
+window.addEventListener('load', refresh);
 
 /* ===== Contact form ===== */
 const form = document.getElementById('contactForm');

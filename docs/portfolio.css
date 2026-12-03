@@ -4,12 +4,14 @@
    The idea: I design the site and I build it, so nothing is lost
    between the two. The page shows both states at once. Ultramarine
    is the built thing. Redline pink is the design behind it, drawn
-   the way a design tool draws measurements, and it only appears on
-   the hero's draft line and when the Specs switch is on.
+   the way a design tool draws measurements: the selection box on
+   the hero, the brand sheet's colour values, the gaps between
+   projects, and the size of a screenshot you point at. Every pink
+   number is measured from the page or taken from a real file.
 
    One family, Archivo, at two widths: expanded and heavy for
    display, normal width for reading. Martian Mono is kept for real
-   measurements in the spec layer and nothing else.
+   measurements and values, and nothing else.
    ============================================================ */
 
 /* ===== Fonts (self-hosted, variable) ===== */
@@ -108,8 +110,7 @@ main:focus { outline: none; }
   margin-inline: auto;
 }
 
-/* One 12-column grid for the whole page. The spec layer draws
-   these same twelve columns when it is switched on. */
+/* One 12-column grid for the whole page. */
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -165,9 +166,7 @@ main:focus { outline: none; }
   .link:hover { text-decoration-thickness: 0.32em; }
 }
 
-/* ===== Header =====
-   Sticky, because the Specs switch lives here and should be in
-   reach wherever you are on the page. */
+/* ===== Header ===== */
 .site-header {
   position: sticky;
   top: 0;
@@ -208,51 +207,12 @@ main:focus { outline: none; }
   .site-nav a { transition: background-size 0.2s ease; }
 }
 
-/* ===== The Specs switch =====
-   A real switch (a button with aria-pressed). It only exists when
-   the script runs, because without the script it would do nothing. */
-.specs-toggle {
-  display: none;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.35rem 0.1rem;
-  border: 0;
-  background: none;
-  color: var(--spec);
-  font-weight: 650;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-.js .specs-toggle { display: inline-flex; }
-.specs-toggle__track {
-  position: relative;
-  width: 2.4rem;
-  height: 1.3rem;
-  border: 1.5px solid var(--spec);
-  background: transparent;
-}
-.specs-toggle__knob {
-  position: absolute;
-  top: 2px; left: 2px;
-  width: calc(1.3rem - 7px);
-  height: calc(1.3rem - 7px);
-  background: var(--spec);
-}
-.specs-toggle[aria-pressed="true"] .specs-toggle__track { background: var(--spec); }
-.specs-toggle[aria-pressed="true"] .specs-toggle__knob {
-  background: #fff;
-  transform: translateX(calc(2.4rem - 1.3rem));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .specs-toggle__knob { transition: transform 0.18s ease; }
-}
-.specs-toggle:focus-visible { outline-color: var(--spec); }
-
 /* ===== Hero =====
    The headline is the whole idea. The first line is the draft:
    outlined type inside a selection box with handles, as it would
    sit in a design tool. The second line is the build: solid. */
 .hero {
+  overflow-x: clip;   /* the handle's finger-sized target can poke past a phone's edge */
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - var(--head));
@@ -268,6 +228,7 @@ main:focus { outline: none; }
   justify-content: space-between;
   gap: clamp(3rem, 7vw, 6rem);
 }
+.hero__stage { position: relative; }
 .hero__title {
   font-size: var(--f-hero);
   font-weight: 800;
@@ -282,11 +243,13 @@ main:focus { outline: none; }
 
 /* The draft line. The text is outlined, not filled. The frame sits
    on a box drawn just outside the words, with a square handle at
-   each corner and two tags: the style above, the size below. */
+   each corner and two tags: the style above, the size below.
+   --stretch is the line's width, set by the handle (portfolio.js). */
 .hero__draft {
   position: relative;
   width: fit-content;
   margin-bottom: calc(0.16em + 1.6rem);   /* room for the size tag at any width */
+  font-stretch: var(--stretch, 125%);
   color: transparent;
   -webkit-text-stroke: max(1.5px, 0.022em) var(--ink);
 }
@@ -306,7 +269,6 @@ main:focus { outline: none; }
   content: '';
   position: absolute;
   inset: calc(var(--h) / -2 - 0.75px);
-  --sq: linear-gradient(#fff, #fff) padding-box, linear-gradient(var(--spec), var(--spec));
   background:
     linear-gradient(var(--spec), var(--spec)) left top / var(--h) var(--h),
     linear-gradient(var(--spec), var(--spec)) right top / var(--h) var(--h),
@@ -314,8 +276,10 @@ main:focus { outline: none; }
     linear-gradient(var(--spec), var(--spec)) right bottom / var(--h) var(--h);
   background-repeat: no-repeat;
 }
+
+/* A redline tag: white mono on pink, for measurements and values */
 .tag {
-  position: absolute;
+  display: inline-block;
   padding: 0.28rem 0.45rem 0.24rem;
   background: var(--spec);
   color: #fff;
@@ -325,6 +289,7 @@ main:focus { outline: none; }
   white-space: nowrap;
   -webkit-text-stroke: 0;
 }
+.hero__frame .tag { position: absolute; }
 .hero__frame .tag--style { left: -1.5px; bottom: calc(100% + 0.55rem); }
 .hero__frame .tag--size  {
   left: 50%;
@@ -333,15 +298,59 @@ main:focus { outline: none; }
 }
 .hero__frame .tag--size:empty { display: none; }
 
-.hero__foot { row-gap: 2rem; align-items: end; }
-.hero__hint {
-  grid-column: 1 / span 4;
-  max-width: 30ch;
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: var(--text-2);
+/* The handle on the right edge. White with a pink edge, the way a
+   design tool marks the handle you can pull. It only exists when the
+   script runs, which places it and makes it work. */
+.hero__grip {
+  position: absolute;
+  left: 0; top: 0;
+  width: 13px; height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  background: #fff;
+  border: 1.5px solid var(--spec);
+  cursor: ew-resize;
+  touch-action: none;
 }
-.hero__hint .specs-toggle { margin-top: 0.75rem; }
+.hero__grip::before {   /* a bigger target for fingers */
+  content: '';
+  position: absolute;
+  inset: -16px;
+}
+.hero__grip:focus-visible { outline: 2px solid var(--spec); outline-offset: 3px; }
+.hero__grip.is-dragging { background: var(--spec); }
+@media (hover: hover) {
+  .hero__grip:hover { background: var(--spec); }
+}
+
+/* The intro, once, on load: the box appears around the line at its
+   narrowest, the line stretches out to full width with the handle
+   leading, then the second line fills in solid from left to right.
+   Without the script, or with reduced motion, the page simply starts
+   in its finished state. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero__draft { animation: stretch-out 1.5s cubic-bezier(0.7, 0, 0.25, 1) 0.65s backwards; }
+  .js .hero__frame { animation: frame-in 0.45s ease-out 0.15s backwards; }
+  .js .hero__grip  { animation: frame-in 0.45s ease-out 0.15s backwards; }
+  .js .hero__foot  { animation: frame-in 0.6s ease-out 2.6s backwards; }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .js .hero__built {
+      color: transparent;
+      background: linear-gradient(var(--ink), var(--ink)) left / 100% 100% no-repeat;
+      -webkit-background-clip: text;
+              background-clip: text;
+      -webkit-text-stroke: max(1.5px, 0.022em) transparent;
+      animation: build-in 0.95s cubic-bezier(0.6, 0, 0.2, 1) 1.95s backwards;
+    }
+  }
+}
+@keyframes stretch-out { from { font-stretch: 62%; } }
+@keyframes frame-in { from { opacity: 0; } }
+@keyframes build-in {
+  from { background-size: 0% 100%; -webkit-text-stroke-color: var(--ink); }
+  92%  { -webkit-text-stroke-color: var(--ink); }
+}
+
+.hero__foot { row-gap: 2rem; align-items: end; }
 .hero__side {
   grid-column: 7 / -1;
   padding-left: clamp(0rem, 4vw, 4rem);
@@ -431,28 +440,149 @@ main:focus { outline: none; }
   .shot:hover .shot__tag { text-decoration: underline; text-underline-offset: 0.2em; }
   .shot:hover .i--ne { transform: translate(2px, -2px); }
 }
+/* Point at a screenshot (or tab to it) and it is selected the way a
+   design tool selects a layer: a pink box with corner handles and
+   its measured size. */
+.shot::before,
+.shot::after {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+}
+.shot::before {
+  content: '';
+  --h: 9px;
+  inset: 0;
+  border: 2px solid var(--spec);
+  background:
+    linear-gradient(var(--spec), var(--spec)) left top / var(--h) var(--h),
+    linear-gradient(var(--spec), var(--spec)) right top / var(--h) var(--h),
+    linear-gradient(var(--spec), var(--spec)) left bottom / var(--h) var(--h),
+    linear-gradient(var(--spec), var(--spec)) right bottom / var(--h) var(--h);
+  background-repeat: no-repeat;
+}
+.shot::after {
+  content: attr(data-size);
+  top: 0; right: 0;
+  padding: 0.28rem 0.45rem 0.24rem;
+  background: var(--spec);
+  color: #fff;
+  font: 500 0.66rem / 1.2 var(--mono);
+}
+.shot:not([data-size])::after { display: none; }
+.shot:focus-visible { outline: none; }
+.shot:focus-visible::before,
+.shot:focus-visible::after { opacity: 1; }
+.shot:focus-visible::before { border-width: 3px; }
+@media (hover: hover) {
+  .shot:hover::before,
+  .shot:hover::after { opacity: 1; }
+}
 
-/* Staffing: three sites, so it is the one element that runs off the
-   grid to the edge of the screen. */
-.gallery {
+/* Staffing: the brand sheet is the panel, set out like a design
+   file's styles page: each brand's logo, its colours with their real
+   values, and the build flag that makes its site. The homepage built
+   from it is pulled up over the panel's bottom edge, on the left,
+   mirroring Claros below it on the right. */
+.project--staffing { --overlap: clamp(3rem, 8vw, 8rem); }
+.brand-panel {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: var(--gap);
-  margin-left: max(var(--gutter), calc((100% - var(--maxw)) / 2));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: start;
+  padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  padding-bottom: calc(var(--overlap) + clamp(2rem, 4vw, 3.5rem));
+  background: var(--ink);
+  color: var(--sheet);
 }
-.gallery .shot { border-right-width: 2px; }
-.gallery img {
-  height: 100%;
-  object-fit: cover;
-  object-position: top left;
+.brand-panel ::selection { background: var(--sheet); color: var(--ink); }
+.brand-panel .project__title { grid-column: 1 / span 9; color: var(--sheet); }
+.brand-panel .project__meta {
+  grid-column: 10 / -1;
+  padding-top: 0.2rem;
+  text-align: right;
+  color: var(--band-ink-2);
 }
-.gallery__main { grid-row: 1 / span 2; }
-.gallery > .shot:not(.gallery__main) { border-right: 0; }
-.project--staffing .project__body {
-  grid-column: 7 / -1;
-  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+.brands {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem var(--gap);
+  margin-top: clamp(3rem, 7vw, 6rem);
 }
+.brand-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(237, 239, 244, 0.35);
+}
+/* Each logo is drawn as a silhouette in the panel's light colour, so
+   the three marks sit as equals and nothing fights the swatches */
+.brand-sheet__logo {
+  height: clamp(34px, 3.6vw, 50px);
+  aspect-ratio: var(--ar);
+  background: currentColor;
+  -webkit-mask: var(--logo) left center / contain no-repeat;
+          mask: var(--logo) left center / contain no-repeat;
+}
+/* swatch | name | value, as three columns so the values line up */
+.swatches {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  gap: 0.6rem 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.swatches li { display: contents; }
+.swatch {
+  flex: none;
+  width: 2.1rem; height: 2.1rem;
+  background: var(--c);
+  box-shadow: 0 0 0 1px rgba(237, 239, 244, 0.6);
+}
+.swatches .tag { justify-self: start; margin-left: 0.35rem; }
+.brand-sheet__build {
+  font: 450 0.78rem / 1 var(--mono);
+  color: var(--band-ink-2);
+}
+.brand-panel__type {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  font-size: 0.92rem;
+  color: var(--band-ink-2);
+}
+.brand-panel__type { gap: 0.6rem 1.5rem; }
+.brand-panel__type > span { display: inline-flex; align-items: center; gap: 0.6rem; }
+
+.staffing { align-items: start; row-gap: 2rem; }
+.staffing__lead {
+  grid-column: 1 / span 8;
+  grid-row: 1;
+  margin-top: calc(var(--overlap) * -1);
+  margin-left: clamp(1rem, 2.6vw, 2.25rem);
+  border-width: 0;
+  outline: 2px solid var(--ink);
+  box-shadow: 0 0 0 clamp(6px, 0.8vw, 12px) var(--sheet);
+}
+.staffing__body {
+  grid-column: 9 / -1;
+  grid-row: 1;
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+.staffing__body p + p { margin-top: 1rem; }
+.staffing__more {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  row-gap: var(--gap);
+}
+.staffing__more li { grid-column: span 4; }
 
 /* Claros: the seal on a full ultramarine panel. The site's
    screenshot is pulled up over the panel's bottom edge, so the mark
@@ -741,43 +871,15 @@ main:focus { outline: none; }
 }
 .site-footer :focus-visible { outline-color: var(--band-ink); }
 
-/* ===== Spec layer =====
-   When Specs is on, the script draws the page's own measurements
-   over it: the twelve columns, the type of every heading and
-   paragraph, the size of every picture, and the space between
-   blocks. Every number is read from the live page, so what you see
-   is what was built. */
-.spec-grid,
-.spec-layer { display: none; }
-.specs-on .spec-grid,
-.specs-on .spec-layer { display: block; }
-
-.spec-grid {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  pointer-events: none;
-}
-.spec-grid .wrap { height: 100%; }
-.spec-grid .grid { height: 100%; }
-.spec-grid span {
-  background: var(--spec-wash);
-  border-inline: 1px solid rgba(211, 13, 68, 0.18);
-}
-
+/* ===== Measured gaps =====
+   The space between projects, drawn in the left margin with its
+   size in pixels, read from the page by the script. */
 .spec-layer {
   position: absolute;
   top: 0; left: 0;
   width: 100%;
-  z-index: 95;
   pointer-events: none;
 }
-.spec-box {
-  position: absolute;
-  border: 1px solid var(--spec);
-}
-.spec-box .tag { left: -1px; bottom: calc(100% + 1px); }
-.spec-box .tag--in { bottom: auto; top: -1px; left: -1px; }
 .spec-gap {
   position: absolute;
   width: 1px;
@@ -795,6 +897,7 @@ main:focus { outline: none; }
 .spec-gap::before { top: 0; }
 .spec-gap::after { bottom: 0; }
 .spec-gap .tag {
+  position: absolute;
   top: 50%;
   left: 6px;
   transform: translateY(-50%);
@@ -802,15 +905,17 @@ main:focus { outline: none; }
 
 /* ===== Responsive ===== */
 @media (max-width: 900px) {
-  .hero__hint { grid-column: 1 / span 6; }
-  .hero__side { grid-column: 7 / -1; padding-left: 0; }
+  .hero__side { grid-column: 5 / -1; padding-left: 0; }
 
   .project__title { grid-column: 1 / -1; }
   .project__meta { grid-column: 1 / span 8; }
-  .project--staffing .project__body { grid-column: 4 / -1; }
-
-  .gallery { margin-right: var(--gutter); }
-  .gallery > .shot:not(.gallery__main) { border-right: 2px solid var(--ink); }
+  .brand-panel .project__title { grid-column: 1 / -1; }
+  .brand-panel .project__meta { grid-column: 1 / span 8; text-align: left; margin-top: 0.9rem; }
+  .brands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staffing__lead { grid-column: 1 / span 10; }
+  .staffing__body { grid-column: 3 / -1; grid-row: 2; padding-top: 0; }
+  .staffing__more li { grid-column: span 6; }
+  .staffing__more li:last-child { grid-column: 4 / span 6; }
 
   .claros__site { grid-column: 3 / -1; }
   .claros .project__body { grid-column: 3 / -1; grid-row: 2; padding-right: 0; }
@@ -835,24 +940,22 @@ main:focus { outline: none; }
   :root { --head: 3.75rem; --f-hero: clamp(2.5rem, 12.4vw, 4rem); }
   .site-nav__optional { display: none; }
   .brand a { font-size: 0.95rem; }
-  .specs-toggle { font-size: 0.9rem; }
 
   .hero__title { line-height: 0.95; }
   .hero__frame .tag--size { left: auto; right: -1.5px; transform: none; }
-  .hero__hint,
   .hero__side { grid-column: 1 / -1; }
-  .hero__side { grid-row: 1; }
-  .hero__hint { max-width: none; }
 
   .project__meta,
-  .project--staffing .project__body,
   .claros .project__body,
   .claros__site,
   .wwhra__text,
   .about__body { grid-column: 1 / -1; }
 
-  .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; }
-  .gallery__main { grid-row: auto; grid-column: 1 / -1; }
+  .brands { grid-template-columns: 1fr; }
+  .staffing__lead { grid-column: 1 / -1; margin-inline: 0.75rem; }
+  .staffing__body { grid-column: 1 / -1; }
+  .staffing__more li,
+  .staffing__more li:last-child { grid-column: 1 / -1; }
 
   .seal-panel { aspect-ratio: 4 / 5; place-items: end center; }
   .seal-panel .project__meta { position: static; justify-self: start; text-align: left; margin-top: 0.75rem; }
@@ -873,7 +976,7 @@ main:focus { outline: none; }
 
 /* ===== Print ===== */
 @media print {
-  .site-header, .skip-link, .form, .spec-grid, .spec-layer, .specs-toggle { display: none !important; }
+  .site-header, .skip-link, .form, .spec-layer, .hero__grip { display: none !important; }
   .contact, .site-footer { background: none; color: var(--text); }
 }
 
